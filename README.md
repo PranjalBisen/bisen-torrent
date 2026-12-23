@@ -1,6 +1,6 @@
 # bisen-torrent
 
-A working BitTorrent client and local HTTP tracker written in pure Go (stdlib only, no external dependencies).
+A working BitTorrent client and local HTTP tracker written in pure Go (stdlib only, no external dependencies). See [flow.md](flow.md) for a step-by-step walkthrough tied to the screenshots.
 
 ```text
 main.go         CLI: create | tracker | run
@@ -48,7 +48,7 @@ sequenceDiagram
 - **Avoiding duplicate downloads:** `stateMu` is held only long enough to flip `pieceState[i]` from `Missing` to `InProgress`. The actual TCP download runs with no lock held, so all connected peers download different pieces in parallel.
 - **Sender dies mid-transfer:** The reader goroutine closes `pieceCh` on EOF, the worker drops its incomplete piece buffer, and `releasePiece` flips `InProgress` back to `Missing` (never overwriting `Done`). Another worker with a copy picks that piece up from offset `0`. If the killed peer had the only copy of a piece, leechers wait until it comes back online.
 - **Wire formats (BEP 3 / BEP 23):**
-  - Handshake (`68B`): `[1B: 19][19B: "BitTorrent protocol"][8B: 0][20B: info_hash][20B: peer_id]`
+  - Handshake (`1 + 19 + 8 + 20 + 20 = 68B`): `[1B: 19][19B: "BitTorrent protocol"][8B: 0][20B: info_hash][20B: peer_id]`
   - Message: `[4B big-endian len][1B id][payload]` (`len = 1 + len(payload)`, `0` = keep-alive). Uses IDs `4` (`Have`), `5` (`Bitfield`), `6` (`Request`), `7` (`Piece`). Anything over `1 MiB` is rejected before allocating.
   - Compact peer (`6B`): `[4B IPv4][2B big-endian port]`.
 
