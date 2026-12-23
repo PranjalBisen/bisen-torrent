@@ -1,4 +1,4 @@
-package torrent
+package peers
 
 import (
 	"encoding/binary"
@@ -16,7 +16,7 @@ func (p Peer) String() string {
 	return net.JoinHostPort(p.IP.String(), strconv.Itoa(int(p.Port)))
 }
 
-func MarshalPeers(list []Peer) ([]byte, error) {
+func Marshal(list []Peer) ([]byte, error) {
 	out := make([]byte, len(list)*6)
 	for i, p := range list {
 		ip4 := p.IP.To4()
@@ -29,17 +29,17 @@ func MarshalPeers(list []Peer) ([]byte, error) {
 	return out, nil
 }
 
-func UnmarshalPeers(bin []byte) ([]Peer, error) {
+func Unmarshal(bin []byte) ([]Peer, error) {
 	if len(bin)%6 != 0 {
 		return nil, fmt.Errorf("peers bytes len %d not multiple of 6", len(bin))
 	}
 	count := len(bin) / 6
-	peers := make([]Peer, count)
+	list := make([]Peer, count)
 	for i := 0; i < count; i++ {
 		ip := make(net.IP, 4)
 		copy(ip, bin[i*6:i*6+4])
 		port := binary.BigEndian.Uint16(bin[i*6+4 : i*6+6])
-		peers[i] = Peer{IP: ip, Port: port}
+		list[i] = Peer{IP: ip, Port: port}
 	}
-	return peers, nil
+	return list, nil
 }

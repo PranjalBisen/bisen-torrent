@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"bisen-torrent/bencode"
-	"bisen-torrent/torrent"
+	"bisen-torrent/peers"
 )
 
 const (
@@ -18,7 +18,7 @@ const (
 )
 
 type peerRecord struct {
-	peer     torrent.Peer
+	peer     peers.Peer
 	lastSeen time.Time
 }
 
@@ -81,12 +81,12 @@ func (t *Tracker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		delete(swarm, peerID)
 	} else {
 		swarm[peerID] = peerRecord{
-			peer:     torrent.Peer{IP: ip, Port: uint16(portNum)},
+			peer:     peers.Peer{IP: ip, Port: uint16(portNum)},
 			lastSeen: now,
 		}
 	}
 
-	others := make([]torrent.Peer, 0, len(swarm))
+	others := make([]peers.Peer, 0, len(swarm))
 	for id, rec := range swarm {
 		if id != peerID {
 			others = append(others, rec.peer)
@@ -97,7 +97,7 @@ func (t *Tracker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	t.mu.Unlock()
 
-	compact, err := torrent.MarshalPeers(others)
+	compact, err := peers.Marshal(others)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

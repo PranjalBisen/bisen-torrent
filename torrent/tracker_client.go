@@ -9,11 +9,12 @@ import (
 	"time"
 
 	"bisen-torrent/bencode"
+	"bisen-torrent/peers"
 )
 
 var trackerHTTP = &http.Client{Timeout: 5 * time.Second}
 
-func (t *TorrentFile) AnnouncePeer(peerID [20]byte, port uint16, event string) ([]Peer, int, error) {
+func (t *TorrentFile) AnnouncePeer(peerID [20]byte, port uint16, event string) ([]peers.Peer, int, error) {
 	u, err := url.Parse(t.Announce)
 	if err != nil {
 		return nil, 0, err
@@ -63,9 +64,9 @@ func (t *TorrentFile) AnnouncePeer(peerID [20]byte, port uint16, event string) (
 		return nil, 0, fmt.Errorf("invalid peers")
 	}
 
-	peers, err := UnmarshalPeers([]byte(peersRaw))
+	peerList, err := peers.Unmarshal([]byte(peersRaw))
 	if err != nil {
 		return nil, 0, err
 	}
-	return peers, int(interval), nil
+	return peerList, int(interval), nil
 }

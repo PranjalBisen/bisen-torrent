@@ -1,28 +1,28 @@
-package torrent
+package peers
 
 import (
 	"net"
 	"testing"
 )
 
-func TestMarshalUnmarshalPeers(t *testing.T) {
+func TestMarshalUnmarshal(t *testing.T) {
 	in := []Peer{
 		{IP: net.IPv4(127, 0, 0, 1), Port: 6881},
 		{IP: net.IPv4(192, 168, 1, 10), Port: 51413},
 	}
 
-	bin, err := MarshalPeers(in)
+	bin, err := Marshal(in)
 	if err != nil {
-		t.Fatalf("MarshalPeers: %v", err)
+		t.Fatalf("Marshal: %v", err)
 	}
 	t.Logf("Packed %d peers => %d bytes (%x)", len(in), len(bin), bin)
 	if len(bin) != 12 {
 		t.Fatalf("len = %d, want 12", len(bin))
 	}
 
-	out, err := UnmarshalPeers(bin)
+	out, err := Unmarshal(bin)
 	if err != nil {
-		t.Fatalf("UnmarshalPeers: %v", err)
+		t.Fatalf("Unmarshal: %v", err)
 	}
 	if len(out) != len(in) {
 		t.Fatalf("got %d peers, want %d", len(out), len(in))
@@ -34,7 +34,7 @@ func TestMarshalUnmarshalPeers(t *testing.T) {
 		}
 	}
 
-	if _, err := UnmarshalPeers([]byte{1, 2, 3, 4, 5}); err == nil {
+	if _, err := Unmarshal([]byte{1, 2, 3, 4, 5}); err == nil {
 		t.Fatalf("expected error for non-multiple of 6")
 	}
 }
