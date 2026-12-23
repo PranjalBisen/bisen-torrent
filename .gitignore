@@ -1,0 +1,4 @@
+demo/
+*.torrent
+*.bin
+.DS_Store
